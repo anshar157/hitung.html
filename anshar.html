@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kasir anshar - hitung pendapatan dan pengeluaran</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        header {
+            width: 100%;
+            text-align: center;
+            margin-bottom: 30px;
+            background-color: #4b6cb7;
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #e0e0e0;
+        }
+
+        .input-section, .summary-section {
+            background-color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .input-section h2, .summary-section h2 {
+            color: #4b6cb7;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: #4b6cb7;
+            outline: none;
+        }
+
+        button {
+            background-color: #4b6cb7;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: #3a5795;
+            transform: translateY(-2px);
+        }
+
+        .transactions-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 20px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .income {
+            color: #2ecc71;
+        }
+
+        .expense {
+            color: #e74c3c;
+        }
+
+        .summary-numbers {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .income-total, .expense-total, .balance {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            width: 30%;
+        }
+
+        .income-total {
+            background-color: rgba(46, 204, 113, 0.2);
+        }
+
+        .expense-total {
+            background-color: rgba(231, 76, 60, 0.2);
+        }
+
+        .balance {
+            background-color: rgba(52, 152, 219, 0.2);
+        }
+
+        .character-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: 300px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .character {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 120px;
+        }
+
+        .face {
+            width: 100px;
+            height: 100px;
+            background-color: #ffdbac;
+            border-radius: 50%;
+            position: relative;
+            z-index: 2;
+        }
+
+        .eye {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background-color: white;
+            border-radius: 50%;
+            top: 30px;
+        }
+
+        .eye-left {
+            left: 25px;
+        }
+
+        .eye-right {
+            right: 25px;
+        }
+
+        .pupil {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background-color: #333;
+            border-radius: 50%;
+            top: 5px;
+            left: 5px;
+        }
+
+        .mouth {
+            position: absolute;
+            width: 40px;
+            height: 20px;
+            background-color: #ff6b6b;
+            border-radius: 0 0 20px 20px;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .body {
+            position: absolute;
+            width: 80px;
+            height: 70px;
+            background-color: #4b6cb7;
+            border-radius: 20px 20px 0 0;
+            top: 85px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+        }
+
+        .coin {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background-color: #ffd700;
+            border-radius: 50%;
+            top: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: translateY(0) rotate(0); }
+            25% { transform: translateY(-20px) rotate(-10deg); }
+            75% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        @keyframes sad {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(10px); }
+        }
+
+        @keyframes blink {
+            0%, 45%, 55%, 100% { height: 18px; }
+            50% { height: 2px; }
+        }
+
+        .celebrate {
+            animation: celebrate 0.5s ease-in-out;
+        }
+
+        .sad {
+            animation: sad 0.5s ease-in-out;
+        }
+
+        .blink {
+            animation: blink 3s infinite;
+        }
+
+        .message {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .input-section, .summary-section, .character-container {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>  anshar 💰</h1>
+            <p class="subtitle">Hitung Pendapatan & Pengeluaran</p>
+        </header>
+
+        <section class="input-section">
+            <h2>Input Transaksi</h2>
+            <div class="form-group">
+                <label for="description">Deskripsi barang</label>
+                <input type="text" id="description" placeholder="Contoh: mie instan">
+            </div>
+            <div class="form-group">
+                <label for="amount">Jumlah</label>
+                <input type="number" id="amount" placeholder="Masukkan harga">
+            </div>
+            <div class="form-group">
+                <label for="type">uang masuk</label>
+                <select id="type">
+                    <option value="income">pemasukan</option>
+                    <option value="expense">Pengeluaran</option>
+                </select>
+            </div>
+            <button id="add-transaction">pencet sini </button>
+        </section>
+
+        <section class="summary-section">
+            <h2>Ringkasan Keuangan</h2>
+            <div class="transactions-list" id="transactions">
+                <!-- Daftar transaksi akan muncul di sini -->
+            </div>
+            <div class="summary-numbers">
+                <div class="income-total">
+                    <h3>Pemasukan</h3>
+                    <p id="total-income">Rp 0</p>
+                </div>
+                <div class="expense-total">
+                    <h3>Pengeluaran</h3>
+                    <p id="total-expense">Rp 0</p>
+                </div>
+                <div class="balance">
+                    <h3>Saldo</h3>
+                    <p id="balance-amount">Rp 0</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="character-container">
+            <div class="character">
+                <div class="face">
+                    <div class="eye eye-left blink">
+                        <div class="pupil"></div>
+                    </div>
+                    <div class="eye eye-right blink">
+                        <div class="pupil"></div>
+                    </div>
+                    <div class="mouth" id="mouth"></div>
+                </div>
+                <div class="body"></div>
+            </div>
+            <div class="message" id="message"></div>
+            <div class="coin" id="coin" style="left: 30px; animation-delay: 0s;"></div>
+            <div class="coin" id="coin2" style="left: 100px; animation-delay: 0.5s;"></div>
+            <div class="coin" id="coin3" style="left: 170px; animation-delay: 1s;"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elemen DOM
+            const descriptionInput = document.getElementById('description');
+            const amountInput = document.getElementById('amount');
+            const typeSelect = document.getElementById('type');
+            const addButton = document.getElementById('add-transaction');
+            const transactionsList = document.getElementById('transactions');
+            const totalIncomeElem = document.getElementById('total-income');
+            const totalExpenseElem = document.getElementById('total-expense');
+            const balanceAmountElem = document.getElementById('balance-amount');
+            const mouthElem = document.getElementById('mouth');
+            const messageElem = document.getElementById('message');
+            const faceElem = document.querySelector('.face');
+            
+            // Data transaksi
+            let transactions = JSON.parse(localStorage.getItem('cashierTransactions')) || [];
+            
+            // Fungsi untuk memformat angka ke Rupiah
+            function formatRupiah(amount) {
+                return new Intl.NumberFormat('id-ID', {
+                    style: 'currency',
+                    currency: 'IDR',
+                    minimumFractionDigits: 0
+                }).format(amount);
+            }
+            
+            // Fungsi untuk menambahkan transaksi
+            function addTransaction() {
+                const description = descriptionInput.value.trim();
+                const amount = parseFloat(amountInput.value);
+                const type = typeSelect.value;
+                
+                if (!description || isNaN(amount) || amount <= 0) {
+                    alert('Mohon isi deskripsi dan jumlah dengan benar!');
+                    return;
+                }
+                
+                const transaction = {
+                    id: Date.now(),
+                    description,
+                    amount,
+                    type
+                };
+                
+                transactions.push(transaction);
+                updateLocalStorage();
+                renderTransactions();
+                updateSummary();
+                animateCharacter(type, amount);
+                
+                // Reset form
+                descriptionInput.value = '';
+                amountInput.value = '';
+                descriptionInput.focus();
+            }
+            
+            // Fungsi untuk menghapus transaksi
+            function removeTransaction(id) {
+                const transaction = transactions.find(t => t.id === id);
+                transactions = transactions.filter(t => t.id !== id);
+                updateLocalStorage();
+                renderTransactions();
+                updateSummary();
+                
+                // Animasikan karakter berdasarkan jenis transaksi yang dihapus
+                animateCharacter(transaction.type === 'income' ? 'expense' : 'income', transaction.amount);
+            }
+            
+            // Fungsi untuk memperbarui local storage
+            function updateLocalStorage() {
+                localStorage.setItem('cashierTransactions', JSON.stringify(transactions));
+            }
+            
+            // Fungsi untuk merender daftar transaksi
+            function renderTransactions() {
+                transactionsList.innerHTML = '';
+                
+                if (transactions.length === 0) {
+                    transactionsList.innerHTML = '<p class="empty-message">Belum ada transaksi</p>';
+                    return;
+                }
+                
+                transactions.forEach(transaction => {
+                    const transactionItem = document.createElement('div');
+                    transactionItem.className = `transaction-item ${transaction.type}`;
+                    
+                    const transactionInfo = document.createElement('div');
+                    transactionInfo.textContent = transaction.description;
+                    
+                    const transactionAmount = document.createElement('div');
+                    transactionAmount.innerHTML = `
+                        <span>${formatRupiah(transaction.amount)}</span>
+                        <button class="delete-btn" data-id="${transaction.id}">×</button>
+                    `;
+                    
+                    transactionItem.appendChild(transactionInfo);
+                    transactionItem.appendChild(transactionAmount);
+                    transactionsList.appendChild(transactionItem);
+                });
+                
+                // Tambahkan event listener untuk tombol hapus
+                document.querySelectorAll('.delete-btn').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const id = parseInt(this.getAttribute('data-id'));
+                        removeTransaction(id);
+                    });
+                });
+            }
+            
+            // Fungsi untuk memperbarui ringkasan
+            function updateSummary() {
+                const income = transactions
+                    .filter(t => t.type === 'income')
+                    .reduce((sum, t) => sum + t.amount, 0);
+                
+                const expense = transactions
+                    .filter(t => t.type === 'expense')
+                    .reduce((sum, t) => sum + t.amount, 0);
+                
+                const balance = income - expense;
+                
+                totalIncomeElem.textContent = formatRupiah(income);
+                totalExpenseElem.textContent = formatRupiah(expense);
+                balanceAmountElem.textContent = formatRupiah(balance);
+                
+                // Ubah warna saldo berdasarkan nilai
+                if (balance > 0) {
+                    balanceAmountElem.style.color = '#2ecc71';
+                } else if (balance < 0) {
+                    balanceAmountElem.style.color = '#e74c3c';
+                } else {
+                    balanceAmountElem.style.color = '#333';
+                }
+            }
+            
+            // Fungsi untuk animasi karakter
+            function animateCharacter(type, amount) {
+                // Reset animasi sebelumnya
+                faceElem.classList.remove('celebrate', 'sad');
+                mouthElem.style.height = '20px';
+                mouthElem.style.borderRadius = '0 0 20px 20px';
+                messageElem.style.opacity = '0';
+                
+                // Tunggu sebentar sebelum memulai animasi baru
+                setTimeout(() => {
+                    if (type === 'income') {
+                        // Animasi untuk pendapatan
+                        faceElem.classList.add('celebrate');
+                        mouthElem.style.height = '30px';
+                        messageElem.textContent = 'Yeay! Uang masuk!';
+                        messageElem.style.color = '#2ecc71';
+                    } else {
+                        // Animasi untuk pengeluaran
+                        faceElem.classList.add('sad');
+                        mouthElem.style.height = '10px';
+                        mouthElem.style.borderRadius = '20px';
+                        messageElem.textContent = 'Hati-hati dengan pengeluaran!';
+                        messageElem.style.color = '#e74c3c';
+                    }
+                    
+                    // Tampilkan pesan
+                    messageElem.style.opacity = '1';
+                    
+                    // Sembunyikan pesan setelah 3 detik
+                    setTimeout(() => {
+                        messageElem.style.opacity = '0';
+                    }, 3000);
+                }, 100);
+            }
+            
+            // Event listener untuk tombol tambah transaksi
+            addButton.addEventListener('click', addTransaction);
+            
+            // Event listener untuk tekan Enter pada input
+            amountInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addTransaction();
+                }
+            });
+            
+            // Inisialisasi aplikasi
+            renderTransactions();
+            updateSummary();
+        });
+    </script>
+</body>
+</html>
